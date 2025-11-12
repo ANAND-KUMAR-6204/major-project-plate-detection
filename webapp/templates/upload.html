@@ -1,0 +1,313 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Vehicle Plate Detection - Upload Image</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif; 
+        padding: 20px; 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        min-height: 100vh;
+        margin: 0;
+      }
+      
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+      
+      h1 {
+        text-align: center;
+        color: #444;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+      }
+      
+      .upload-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 2px dashed #dee2e6;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+      
+      .upload-section:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+      }
+      
+      .file-input-wrapper {
+        position: relative;
+        display: inline-block;
+        margin: 20px 0;
+      }
+      
+      input[type="file"] {
+        position: absolute;
+        left: -9999px;
+      }
+      
+      .file-input-label {
+        display: inline-block;
+        padding: 15px 30px;
+        background: #667eea;
+        color: white;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s ease;
+      }
+      
+      .file-input-label:hover {
+        background: #5a67d8;
+      }
+      
+      .options {
+        margin: 20px 0;
+        text-align: left;
+        display: inline-block;
+      }
+      
+      .option-group {
+        margin: 15px 0;
+      }
+      
+      label {
+        font-weight: bold;
+        margin-right: 10px;
+      }
+      
+      select {
+        padding: 8px 12px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+      
+      .submit-btn {
+        background: #28a745;
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 25px;
+        font-size: 18px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: background 0.3s ease;
+      }
+      
+      .submit-btn:hover {
+        background: #218838;
+      }
+      
+      .result-section {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 10px;
+      }
+      
+      .success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+      }
+      
+      .error {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+      }
+      
+      .image-display {
+        display: flex;
+        gap: 30px;
+        margin: 30px 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .image-container {
+        text-align: center;
+        flex: 1;
+        min-width: 300px;
+      }
+      
+      .image-container h3 {
+        margin-bottom: 15px;
+        color: #444;
+      }
+      
+      .image-container img {
+        max-width: 100%;
+        max-height: 400px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        border: 3px solid #ddd;
+      }
+      
+      .plate-text {
+        font-size: 24px;
+        font-weight: bold;
+        color: #28a745;
+        margin: 20px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 5px solid #28a745;
+      }
+      
+      .nav-links {
+        text-align: center;
+        margin-top: 30px;
+      }
+      
+      .nav-links a {
+        display: inline-block;
+        margin: 0 15px;
+        padding: 10px 20px;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 20px;
+        transition: background 0.3s ease;
+      }
+      
+      .nav-links a:hover {
+        background: #5a6268;
+      }
+      
+      .file-info {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚗 Vehicle Plate Detection System</h1>
+      
+      <div class="upload-section">
+        <h2>Upload Vehicle Image</h2>
+        <p>Select an image containing a vehicle to detect its license plate</p>
+        
+        <form method="post" enctype="multipart/form-data">
+          <div class="file-input-wrapper">
+            <input type="file" id="file" name="file" accept="image/*" required onchange="updateFileName(this)">
+            <label for="file" class="file-input-label">Choose Image File</label>
+          </div>
+          <div class="file-info" id="file-info"></div>
+          
+          <div class="options">
+            <div class="option-group">
+              <label for="detector">Detection Method:</label>
+              <select name="detector" id="detector">
+                <option value="yolo" selected>YOLO Detection (Best for vehicle images)</option>
+                <option value="robust">Robust Pipeline (Best for plate close-ups)</option>
+                <option value="enhanced">Enhanced Contour (Fast, good accuracy)</option>
+                <option value="contour">Basic Contour (Fast, lower accuracy)</option>
+              </select>
+              <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                💡 YOLO for images with vehicles, Robust for plate close-ups
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <label for="ocr">OCR Engine:</label>
+              <select name="ocr" id="ocr">
+                <option value="enhanced" selected>Enhanced OCR (Best for Indian plates)</option>
+                <option value="easyocr">EasyOCR (Fast, basic)</option>
+                <option value="tesseract">Tesseract OCR (Requires installation)</option>
+              </select>
+              <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                💡 Enhanced OCR has smart preprocessing for Indian plates
+              </div>
+            </div>
+          </div>
+          
+          <br>
+          <button type="submit" class="submit-btn">🔍 Detect Plate</button>
+        </form>
+      </div>
+      
+      {% if error %}
+      <div class="result-section error">
+        <h3>❌ Error</h3>
+        <p>{{ error }}</p>
+      </div>
+      {% endif %}
+      
+      {% if success %}
+      <div class="result-section success">
+        <h3>✅ Detection Successful!</h3>
+        <p>{{ success }}</p>
+      </div>
+      {% endif %}
+      
+      {% if plate_text %}
+      <div class="plate-text">
+        🏷️ Detected Plate Number: <strong>{{ plate_text }}</strong>
+        {% if detection_info %}
+        <div style="font-size: 14px; margin-top: 10px; color: #666;">
+          📊 Confidence: {{ "%.1f" | format(detection_info.confidence) }}% | 
+          🔍 Detection: {{ detection_info.detection_method.title() }} | 
+          📝 OCR: {{ detection_info.ocr_method.title() }}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+      
+      {% if uploaded_image or processed_image %}
+      <div class="image-display">
+        {% if uploaded_image %}
+        <div class="image-container">
+          <h3>📷 Original Image</h3>
+          <img src="{{ uploaded_image }}" alt="Uploaded image">
+        </div>
+        {% endif %}
+        
+        {% if processed_image %}
+        <div class="image-container">
+          <h3>🎯 Detected Plate</h3>
+          <img src="{{ processed_image }}" alt="Detected plate">
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+      
+      <div class="nav-links">
+        <a href="/dashboard">📊 View Dashboard</a>
+        <a href="/parking">🚗 Smart Parking</a>
+        <a href="/">🏠 Upload Another</a>
+      </div>
+    </div>
+    
+    <script>
+      function updateFileName(input) {
+        const fileInfo = document.getElementById('file-info');
+        if (input.files && input.files.length > 0) {
+          const file = input.files[0];
+          fileInfo.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        } else {
+          fileInfo.textContent = '';
+        }
+      }
+      
+      // Auto-hide success/error messages after 5 seconds
+      setTimeout(function() {
+        const alerts = document.querySelectorAll('.result-section');
+        alerts.forEach(alert => {
+          alert.style.opacity = '0.7';
+        });
+      }, 5000);
+    </script>
+  </body>
+</html>
